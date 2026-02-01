@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>دردشة جمهورية العراق</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+:root {
+  --main: #0abf9e;
+  --bg: #0e1a22;
+  --text: #ffffff;
+  --muted: #b6c6d2;
+  --me-bubble: #0abf9e;
+  --other-bubble: #2a3942;
+  --chat-bg: #0e1a22;
+  --input-bg: #2a3942;
+  --panel-bg: #111b21;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+/* ===== شاشة تسجيل الدخول ===== */
+.login-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #0c1317 0%, #202c33 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px 26px;
+  text-align: center;
+  animation: enter .9s ease forwards;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(35px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.logo {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: url("https://h.top4top.io/s_3682u7skt3.jpeg") center/cover no-repeat;
+  border: 3px solid var(--main);
+}
+
+h1 {
+  margin: 10px 0 8px;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.desc {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 26px;
+}
+
+/* أزرار */
+.btn {
+  width: 100%;
+  padding: 15px;
+  margin-top: 14px;
+  border-radius: 30px;
+  border: none;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn.main {
+  background: var(--main);
+  color: #00342b;
+}
+
+.btn.main:hover {
+  background: #08a989;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(10, 191, 158, 0.3);
+}
+
+.btn.sec {
+  background: rgba(255, 255, 255, .15);
+  color: #fff;
+}
+
+.btn.sec:hover {
+  background: rgba(255, 255, 255, .25);
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+/* مودال */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .65);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+  z-index: 10000;
+}
+
+.modal.active {
+  display: flex;
+}
+
+.sheet {
+  width: 90%;
+  max-width: 380px;
+  padding: 26px 22px 30px;
+  text-align: center;
+  background: rgba(255, 255, 255, .08);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, .15);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .5);
+  position: relative;
+  animation: sheetUp .4s ease forwards;
+}
+
+@keyframes sheetUp {
+  from { opacity: 0; transform: translateY(22px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.close {
+  position: absolute;
+  left: 18px;
+  top: 14px;
+  font-size: 22px;
+  cursor: pointer;
+  opacity: .7;
+  transition: opacity 0.3s;
+}
+
+.close:hover {
+  opacity: 1;
+}
+
+/* الحقول الشفافة */
+input, select, textarea {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .25);
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: .25s ease;
+  text-align: right;
+}
+
+input::placeholder, textarea::placeholder {
+  color: rgba(255, 255, 255, .6);
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--main);
+  box-shadow: 0 0 0 2px rgba(10, 191, 158, .25);
+  background: rgba(255, 255, 255, .16);
+}
+
+select option {
+  background: #111b21;
+  color: #fff;
+}
+
+/* الجنس والعمر */
+.age-gender-container {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.age-gender-container select {
+  margin-top: 0;
+  flex: 1;
+}
+
+.error-message {
+  color: #ff6b6b;
+  font-size: 14px;
+  margin-top: 10px;
+  display: none;
+}
+
+.success-message {
+  color: var(--main);
+  font-size: 14px;
+  margin-top: 10px;
+  display: none;
+}
+
+/* ===== واجهة التطبيق بعد تسجيل الدخول ===== */
+.chat-app {
+  display: none;
+  height: 100vh;
+  flex-direction: column;
+}
+
+.chat-app.active {
+  display: flex;
+}
+
+/* الهيدر */
+.header {
+  height: 60px;
+  background: #202c33;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+
+.icons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  border: none;
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, .2);
+  transform: scale(1.05);
+}
+
+.icon-btn.active {
+  background: var(--main);
+  color: #00342b;
+}
+
+.profile-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--main);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.profile-btn.male {
+  background: linear-gradient(135deg, #1565C0, #42A5F5);
+  color: white;
+}
+
+.profile-btn.female {
+  background: linear-gradient(135deg, #C2185B, #F06292);
+  color: white;
+}
+
+.profile-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bars {
+  color: #cfeee0;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 50%;
+}
+
+.bars:hover {
+  background: rgba(255, 255, 255, .1);
+}
+
+/* الدردشة */
+.messages {
+  flex: 1;
+  padding: 20px 16px;
+  overflow-y: auto;
+  background: var(--chat-bg);
+}
+
+.msg {
+  max-width: 70%;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 7.5px;
+  font-size: 15px;
+  line-height: 1.4;
+  position: relative;
+}
+
+.msg.me {
+  background: var(--me-bubble);
+  color: #111b21;
+  margin-left: auto;
+  border-top-right-radius: 0;
+}
+
+.msg.other {
+  background: var(--other-bubble);
+  color: #fff;
+  margin-right: auto;
+  border-top-left-radius: 0;
+}
+
+.sender-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.sender-img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.sender-img.male {
+  background: linear-gradient(135deg, #1565C0, #42A5F5);
+  color: white;
+}
+
+.sender-img.female {
+  background: linear-gradient(135deg, #C2185B, #F06292);
+  color: white;
+}
+
+.sender-name {
+  font-weight: bold;
+}
+
+.message-time {
+  font-size: 11px;
+  opacity: 0.7;
+  margin-top: 4px;
+  text-align: left;
+}
+
+/* شريط الإدخال */
+.new-input-wrap {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #202c33;
+  border-top: 1px solid rgba(255, 255, 255, .1);
+}
+
+.new-input {
+  flex: 1;
+  background: var(--input-bg);
+  border-radius: 24px;
+  padding: 10px 16px;
+}
+
+.new-input input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  font-size: 15px;
+  margin: 0;
+  padding: 0;
+  text-align: right;
+}
+
+.send-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--main);
+  color: #00342b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s;
+}
+
+.send-circle:hover {
+  background: #08a989;
+  transform: scale(1.05);
+}
+
+.send-circle:active {
+  transform: scale(0.95);
+}
+
+/* لوحات */
+.panel {
+  position: fixed;
+  width: 280px;
+  background: var(--panel-bg);
+  color: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  display: none;
+  z-index: 3000;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
+  border: 1px solid rgba(255, 255, 255, .1);
+}
+
+.profile-panel-big {
+  top: 70px;
+  right: 16px;
+}
+
+.menu-panel {
+  top: 70px;
+  left: 16px;
+  width: 240px;
+  padding: 0;
+}
+
+.menu-panel .item {
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.menu-panel .item:hover {
+  background: rgba(255, 255, 255, .05);
+}
+
+/* الوسائط */
+.media-buttons {
+  display: flex;
+  gap: 8px;
+  margin-left: 10px;
+}
+
+.media-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--main);
+  color: #00342b;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+/* تحسين شريط التمرير */
+.messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.messages::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .2);
+  border-radius: 3px;
+}
+
+.messages::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, .3);
+}
+
+/* أنيميشن الرسائل */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg {
+  animation: fadeIn 0.2s ease-out;
+}
+
+/* ===== واجهة المستخدمين ===== */
+.users-panel {
+  position: fixed;
+  top: 70px;
+  right: 16px;
+  width: 300px;
+  max-height: 500px;
+  overflow-y: auto;
+  background: var(--panel-bg);
+  border-radius: 12px;
+  padding: 16px;
+  display: none;
+  z-index: 3000;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
+}
+
+.users-panel h4 {
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.user-item:hover {
+  background: rgba(255, 255, 255, .05);
+}
+
+.user-item.active {
+  background: rgba(10, 191, 158, .2);
+  border: 1px solid var(--main);
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.user-avatar.male {
+  background: linear-gradient(135deg, #1565C0, #42A5F5);
+  color: white;
+}
+
+.user-avatar.female {
+  background: linear-gradient(135deg, #C2185B, #F06292);
+  color: white;
+}
+
+.user-info {
+  flex: 1;
+}
+
+.user-name {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.user-status {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4CAF50;
+  margin-right: 6px;
+}
+
+.status-dot.offline {
+  background: #f44336;
+}
+
+/* ===== واجهة الدردشة الخاصة ===== */
+.private-chat-panel {
+  position: fixed;
+  top: 70px;
+  left: 16px;
+  width: 300px;
+  max-height: 500px;
+  overflow-y: auto;
+  background: var(--panel-bg);
+  border-radius: 12px;
+  padding: 16px;
+  display: none;
+  z-index: 3000;
+}
+
+.private-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.conversation-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.conversation-item:hover {
+  background: rgba(255, 255, 255, .05);
+}
+
+.conversation-item.unread {
+  background: rgba(10, 191, 158, .1);
+}
+
+.unread-badge {
+  background: var(--main);
+  color: #00342b;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-left: auto;
+}
+
+/* ===== واجهة الستوريات ===== */
+.stories-panel {
+  position: fixed;
+  top: 70px;
+  right: 16px;
+  width: 320px;
+  max-height: 500px;
+  background: var(--panel-bg);
+  border-radius: 12px;
+  padding: 16px;
+  display: none;
+  z-index: 3000;
+}
+
+.stories-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.stories-container {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 10px 0;
+}
+
+.story-item {
+  flex: 0 0 auto;
+  width: 80px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.story-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  border: 2px solid var(--main);
+  margin: 0 auto 8px;
+}
+
+.story-avatar.male {
+  background: linear-gradient(135deg, #1565C0, #42A5F5);
+  color: white;
+}
+
+.story-avatar.female {
+  background: linear-gradient(135deg, #C2185B, #F06292);
+  color: white;
+}
+
+.story-name {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.add-story {
+  position: relative;
+}
+
+.add-story-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  border: 2px dashed var(--main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--main);
+  cursor: pointer;
+  margin: 0 auto 8px;
+}
+
+/* ===== واجهة السجل ===== */
+.admin-logs-panel {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 500px;
+  max-height: 600px;
+  background: var(--panel-bg);
+  border-radius: 12px;
+  padding: 16px;
+  display: none;
+  z-index: 3000;
+}
+
+.admin-logs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.logs-container {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.log-item {
+  padding: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  font-size: 14px;
+}
+
+.log-item:last-child {
+  border-bottom: none;
+}
+
+.log-time {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.log-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.log-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.log-avatar.male {
+  background: linear-gradient(135deg, #1565C0, #42A5F5);
+  color: white;
+}
+
+.log-avatar.female {
+  background: linear-gradient(135deg, #C2185B, #F06292);
+  color: white;
+}
+
+.log-details {
+  flex: 1;
+}
+
+/* ===== واجهة تعديل الملف الشخصي ===== */
+.edit-profile-modal .profile-background {
+  width: 100%;
+  height: 100px;
+  border-radius: 12px;
+  margin-bottom: -40px;
+  position: relative;
+  background: linear-gradient(135deg, var(--main), #08a989);
+}
+
+.edit-profile-modal .profile-image-edit {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid var(--bg);
+  position: relative;
+  z-index: 2;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  cursor: pointer;
+}
+
+.edit-profile-modal .profile-image-edit.male {
+  background: linear-gradient(135deg, #1565C0, #42A5F5);
+  color: white;
+}
+
+.edit-profile-modal .profile-image-edit.female {
+  background: linear-gradient(135deg, #C2185B, #F06292);
+  color: white;
+}
+
+.edit-profile-modal .change-photo-btn {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--main);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 2px solid var(--bg);
+}
+
+.change-bg-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(0,0,0,0.5);
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* تصميم متجاوب */
+@media (max-width: 768px) {
+  .panel, .users-panel, .private-chat-panel, .stories-panel, .admin-logs-panel {
+    width: 260px;
+  }
+  
+  .msg {
+    max-width: 85%;
+  }
+  
+  .admin-logs-panel {
+    width: 90%;
+    left: 5%;
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 0 12px;
+  }
+  
+  .new-input-wrap {
+    padding: 10px 12px;
+  }
+  
+  .media-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+  
+  .send-circle {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .icons {
+    gap: 6px;
+  }
+  
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+}
+
+/* زر الريلود */
+.reload-btn {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* إشعارات */
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--main);
+  color: #00342b;
+  padding: 12px 20px;
+  border-radius: 8px;
+  z-index: 10000;
+  animation: slideIn 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== شاشة تسجيل الدخول ===== -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-container">
+    <div class="logo"></div>
+    
+    <h1>دردشة جمهورية العراق</h1>
+    <p class="desc">
+      أهلاً وسهلاً بكم في منصة دردشة عراقية  
+      بتصميم بسيط وثابت
+    </p>
+    
+    <button class="btn sec" onclick="openLogin()">تسجيل الدخول</button>
+    <button class="btn main" onclick="openRegister()">إنشاء حساب جديد</button>
+  </div>
+</div>
+
+<!-- ===== واجهة التطبيق الرئيسية ===== -->
+<div class="chat-app" id="chatApp">
+  <!-- الهيدر -->
+  <div class="header">
+    <div class="icons">
+      <div class="profile-btn" id="profileBtn">
+        <!-- سيتم ملؤها بالجافاسكريبت -->
+      </div>
+      <button class="icon-btn" id="storiesBtn" title="الستوريات">
+        <i class="fa fa-camera"></i>
+      </button>
+      <button class="icon-btn" id="usersBtn" title="المتصلين">
+        <i class="fa fa-users"></i>
+      </button>
+      <button class="icon-btn" id="privateChatBtn" title="الدردشة الخاصة">
+        <i class="fa fa-comments"></i>
+      </button>
+      <button class="icon-btn" id="reloadBtn" title="تحديث">
+        <i class="fa fa-redo"></i>
+      </button>
+    </div>
+    <div class="bars" id="menuBtn"><i class="fa fa-bars"></i></div>
+  </div>
+  
+  <!-- الدردشة -->
+  <div class="messages" id="msgs"></div>
+  
+  <!-- شريط الإدخال -->
+  <div class="new-input-wrap">
+    <button class="send-circle" id="sendBtn">
+      <i class="fa fa-paper-plane"></i>
+    </button>
+    
+    <div class="new-input">
+      <input id="text" placeholder="اكتب رسالة..." autocomplete="off">
+    </div>
+  </div>
+</div>
+
+<!-- ===== مودال تسجيل الدخول ===== -->
+<div class="modal" id="loginModal">
+  <div class="sheet">
+    <div class="close" onclick="closeAllModals()">✕</div>
+    <h3>تسجيل الدخول</h3>
+    <input id="loginUsername" placeholder="اسم المستخدم">
+    <input id="loginPassword" type="password" placeholder="كلمة المرور">
+    <div class="error-message" id="loginError">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+    <button class="btn main" onclick="login()">دخول</button>
+  </div>
+</div>
+
+<!-- ===== مودال إنشاء حساب ===== -->
+<div class="modal" id="registerModal">
+  <div class="sheet">
+    <div class="close" onclick="closeAllModals()">✕</div>
+    <h3>إنشاء حساب جديد</h3>
+    <input id="registerUsername" placeholder="اسم المستخدم">
+    <input id="registerPassword" type="password" placeholder="كلمة المرور">
+    <input id="registerConfirmPassword" type="password" placeholder="تأكيد كلمة المرور">
+    
+    <div class="age-gender-container">
+      <select id="registerGender">
+        <option value="">اختر الجنس</option>
+        <option value="ذكر">ذكر</option>
+        <option value="أنثى">أنثى</option>
+      </select>
+      <select id="registerAge">
+        <option value="">العمر</option>
+        <!-- سيتم ملؤها بالجافاسكريبت -->
+      </select>
+    </div>
+    
+    <select id="registerCity">
+      <option value="">اختر المحافظة</option>
+      <option value="بغداد">بغداد</option>
+      <option value="النجف">النجف</option>
+      <option value="كربلاء">كربلاء</option>
+      <option value="البصرة">البصرة</option>
+      <option value="الموصل">الموصل</option>
+      <option value="أربيل">أربيل</option>
+      <option value="السليمانية">السليمانية</option>
+      <option value="دهوك">دهوك</option>
+      <option value="الأنبار">الأنبار</option>
+      <option value="نينوى">نينوى</option>
+      <option value="بابل">بابل</option>
+      <option value="واسط">واسط</option>
+      <option value="ميسان">ميسان</option>
+      <option value="ذي قار">ذي قار</option>
+      <option value="المثنى">المثنى</option>
+      <option value="القادسية">القادسية</option>
+      <option value="صلاح الدين">صلاح الدين</option>
+      <option value="ديالى">ديالى</option>
+      <option value="كركوك">كركوك</option>
+    </select>
+    
+    <div class="error-message" id="registerError">يرجى ملء جميع الحقول</div>
+    <div class="success-message" id="registerSuccess">تم إنشاء الحساب بنجاح</div>
+    <button class="btn main" onclick="register()">إنشاء الحساب</button>
+  </div>
+</div>
+
+<!-- ===== مودال تعديل الملف الشخصي ===== -->
+<div class="modal" id="editProfileModal">
+  <div class="sheet edit-profile-modal">
+    <div class="close" onclick="closeAllModals()">✕</div>
+    <h3>تعديل الملف الشخصي</h3>
+    
+    <div class="profile-background" id="profileBackground">
+      <button class="change-bg-btn" onclick="changeBackgroundImage()">تغيير الخلفية</button>
+    </div>
+    
+    <div class="profile-image-edit" id="profileImageEdit">
+      <i id="profileGenderIcon"></i>
+      <div class="change-photo-btn" onclick="changeProfileImage()">
+        <i class="fa fa-camera"></i>
+      </div>
+    </div>
+    
+    <div style="margin-top: 50px;">
+      <input id="editUsername" placeholder="اسم المستخدم">
+      <input id="editPassword" type="password" placeholder="كلمة المرور الجديدة (اتركه فارغاً للحفاظ على القديم)">
+      <input id="editConfirmPassword" type="password" placeholder="تأكيد كلمة المرور الجديدة">
+      
+      <div class="age-gender-container">
+        <select id="editGender">
+          <option value="">الجنس</option>
+          <option value="ذكر">ذكر</option>
+          <option value="أنثى">أنثى</option>
+        </select>
+        <select id="editAge">
+          <option value="">العمر</option>
+          <!-- سيتم ملؤها بالجافاسكريبت -->
+        </select>
+      </div>
+      
+      <select id="editCity">
+        <option value="">المحافظة</option>
+        <option value="بغداد">بغداد</option>
+        <option value="النجف">النجف</option>
+        <option value="كربلاء">كربلاء</option>
+        <option value="البصرة">البصرة</option>
+        <option value="الموصل">الموصل</option>
+        <option value="أربيل">أربيل</option>
+        <option value="السليمانية">السليمانية</option>
+        <option value="دهوك">دهوك</option>
+        <option value="الأنبار">الأنبار</option>
+        <option value="نينوى">نينوى</option>
+        <option value="بابل">بابل</option>
+        <option value="واسط">واسط</option>
+        <option value="ميسان">ميسان</option>
+        <option value="ذي قار">ذي قار</option>
+        <option value="المثنى">المثنى</option>
+        <option value="القادسية">القادسية</option>
+        <option value="صلاح الدين">صلاح الدين</option>
+        <option value="ديالى">ديالى</option>
+        <option value="كركوك">كركوك</option>
+      </select>
+      
+      <div class="error-message" id="editProfileError"></div>
+      <button class="btn main" onclick="saveProfileChanges()">حفظ التغييرات</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== لوحة الملف الشخصي ===== -->
+<div class="panel profile-panel-big" id="profilePanel">
+  <h4>الملف الشخصي</h4>
+  <div id="profileName">اسم المستخدم</div>
+  <div id="profileAge">العمر: </div>
+  <div id="profileGender">الجنس: </div>
+  <div id="profileCity">المحافظة: </div>
+  <div style="margin-top: 15px;">
+    <button class="btn main" id="editProfileBtn" style="width: 100%; font-size: 14px; padding: 10px;">تعديل الملف الشخصي</button>
+  </div>
+  <div style="margin-top: 10px;">
+    <button class="btn sec" id="logoutBtn" style="width: 100%; font-size: 14px; padding: 10px;">تسجيل خروج</button>
+  </div>
+</div>
+
+<!-- ===== لوحة المتصلين ===== -->
+<div class="users-panel" id="usersPanel">
+  <h4>المستخدمون المتصلون <span id="onlineCount">0</span></h4>
+  <div id="usersList">
+    <!-- سيتم ملؤها بالجافاسكريبت -->
+  </div>
+</div>
+
+<!-- ===== لوحة الدردشة الخاصة ===== -->
+<div class="private-chat-panel" id="privateChatPanel">
+  <div class="private-chat-header">
+    <h4>المحادثات الخاصة</h4>
+  </div>
+  <div id="privateChatsList">
+    <!-- سيتم ملؤها بالجافاسكريبت -->
+  </div>
+</div>
+
+<!-- ===== لوحة الستوريات ===== -->
+<div class="stories-panel" id="storiesPanel">
+  <div class="stories-header">
+    <h4>الستوريات</h4>
+    <button class="icon-btn" style="width: 30px; height: 30px; font-size: 14px;" onclick="addStory()">
+      <i class="fa fa-plus"></i>
+    </button>
+  </div>
+  <div class="stories-container">
+    <!-- سيتم ملؤها بالجافاسكريبت -->
+  </div>
+</div>
+
+<!-- ===== لوحة سجل الأدمن ===== -->
+<div class="admin-logs-panel" id="adminLogsPanel">
+  <div class="admin-logs-header">
+    <h4>📋 سجل النظام</h4>
+    <button class="icon-btn" style="width: 30px; height: 30px; font-size: 14px;" onclick="closeAllPanels()">
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
+  <div class="logs-container" id="logsContainer">
+    <!-- سيتم ملؤها بالجافاسكريبت -->
+  </div>
+</div>
+
+<!-- ===== قائمة الإعدادات ===== -->
+<div class="panel menu-panel" id="menuPanel">
+  <div class="item" onclick="openAdminLogs()">
+    <i class="fa fa-history"></i>
+    <span>سجل النظام (للأدمن)</span>
+  </div>
+  <div class="item" onclick="openColors()">
+    <i class="fa fa-palette"></i>
+    <span>ألوان الدردشة</span>
+  </div>
+  <div class="item" onclick="showAbout()">
+    <i class="fa fa-info-circle"></i>
+    <span>حول التطبيق</span>
+  </div>
+</div>
+
+<!-- ===== لوحة ألوان الدردشة ===== -->
+<div class="modal" id="colorsModal">
+  <div class="sheet">
+    <div class="close" onclick="closeAllModals()">✕</div>
+    <h3>اختر لون الدردشة</h3>
+    <div id="colorGrid" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 20px 0;">
+    </div>
+    <button class="btn main" onclick="closeAllModals()">تم</button>
+  </div>
+</div>
+
+<!-- ===== المدخلات المخفية للصور ===== -->
+<input type="file" id="profileImageInput" accept="image/*" style="display: none;">
+<input type="file" id="backgroundImageInput" accept="image/*" style="display: none;">
+<input type="file" id="storyImageInput" accept="image/*" style="display: none;">
+
+<script>
+// ===== العناصر الأساسية =====
+const loginScreen = document.getElementById('loginScreen');
+const chatApp = document.getElementById('chatApp');
+const msgs = document.getElementById('msgs');
+const text = document.getElementById('text');
+const sendBtn = document.getElementById('sendBtn');
+const profileBtn = document.getElementById('profileBtn');
+const profilePanel = document.getElementById('profilePanel');
+const menuBtn = document.getElementById('menuBtn');
+const menuPanel = document.getElementById('menuPanel');
+const logoutBtn = document.getElementById('logoutBtn');
+const editProfileBtn = document.getElementById('editProfileBtn');
+const usersBtn = document.getElementById('usersBtn');
+const usersPanel = document.getElementById('usersPanel');
+const privateChatBtn = document.getElementById('privateChatBtn');
+const privateChatPanel = document.getElementById('privateChatPanel');
+const storiesBtn = document.getElementById('storiesBtn');
+const storiesPanel = document.getElementById('storiesPanel');
+const reloadBtn = document.getElementById('reloadBtn');
+const adminLogsPanel = document.getElementById('adminLogsPanel');
+
+// ===== بيانات التطبيق =====
+let currentUser = null;
+let messages = [];
+let users = [];
+let stories = [];
+let onlineUsers = [];
+let adminLogs = [];
+let currentView = 'public';
+let currentPrivateChat = null;
+
+// ===== تهيئة البيانات =====
+function initializeData() {
+  // بيانات المستخدمين (في تطبيق حقيقي ستكون من قاعدة بيانات)
+  users = [];
+  messages = [];
+  stories = [];
+  adminLogs = [];
+  onlineUsers = [];
+  
+  console.log('🚀 التطبيق جاهز - لا يوجد تخزين محلي');
+}
+
+// ===== ملء خيارات العمر =====
+function fillAgeOptions() {
+  const ageSelects = document.querySelectorAll('select[id$="Age"]');
+  ageSelects.forEach(select => {
+    select.innerHTML = '<option value="">العمر</option>';
+    for (let age = 18; age <= 99; age++) {
+      const option = document.createElement('option');
+      option.value = age;
+      option.textContent = age + ' سنة';
+      select.appendChild(option);
+    }
+  });
+}
+
+// ===== بدء التطبيق بعد تسجيل الدخول =====
+function startApp() {
+  if (!currentUser) return;
+  
+  loginScreen.style.display = 'none';
+  chatApp.classList.add('active');
+  
+  // إضافة المستخدم للمتصلين
+  addToOnlineUsers();
+  
+  // تحديث الملف الشخصي
+  updateProfile();
+  
+  // عرض رسالة ترحيبية
+  displayWelcomeMessage();
+  
+  // تحديث قائمة المستخدمين
+  updateUsersList();
+  
+  // تحديث الستوريات
+  updateStories();
+  
+  // إضافة سجل دخول
+  addAdminLog(`${currentUser.username} دخل إلى التطبيق`, 'دخول');
+  
+  console.log('✅ التطبيق بدأ للمستخدم:', currentUser.username);
+}
+
+// ===== إضافة المستخدم للمتصلين =====
+function addToOnlineUsers() {
+  if (!currentUser) return;
+  
+  onlineUsers = onlineUsers.filter(user => user.username !== currentUser.username);
+  
+  onlineUsers.push({
+    username: currentUser.username,
+    gender: currentUser.gender,
+    city: currentUser.city,
+    status: 'online'
+  });
+  
+  updateUsersList();
+}
+
+// ===== تحديث عرض الملف الشخصي =====
+function updateProfile() {
+  if (!currentUser) return;
+  
+  // تحديث زر الملف الشخصي
+  profileBtn.innerHTML = currentUser.gender === 'أنثى' ? 
+    '<i class="fa fa-female"></i>' : '<i class="fa fa-male"></i>';
+  profileBtn.className = `profile-btn ${currentUser.gender === 'أنثى' ? 'female' : 'male'}`;
+  
+  // تحديث لوحة الملف الشخصي
+  document.getElementById('profileName').textContent = currentUser.username;
+  document.getElementById('profileAge').textContent = 'العمر: ' + currentUser.age;
+  document.getElementById('profileGender').textContent = 'الجنس: ' + currentUser.gender;
+  document.getElementById('profileCity').textContent = 'المحافظة: ' + currentUser.city;
+}
+
+// ===== عرض رسالة ترحيبية =====
+function displayWelcomeMessage() {
+  msgs.innerHTML = '';
+  
+  const welcomeMsg = document.createElement('div');
+  welcomeMsg.className = 'msg other';
+  welcomeMsg.innerHTML = `
+    <div class="sender-info">
+      <div class="sender-img ${currentUser.gender === 'أنثى' ? 'female' : 'male'}">
+        <i class="fa fa-${currentUser.gender === 'أنثى' ? 'female' : 'male'}"></i>
+      </div>
+      <span class="sender-name">نظام الدردشة</span>
+    </div>
+    <div>مرحباً بك <strong>${currentUser.username}</strong> في دردشة جمهورية العراق 🇮🇶</div>
+    <div class="message-time">الآن</div>
+  `;
+  
+  msgs.appendChild(welcomeMsg);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ===== إرسال رسالة =====
+function sendMessage() {
+  const messageText = text.value.trim();
+  if (!messageText) return;
+  
+  const newMessage = {
+    sender: currentUser.username,
+    senderGender: currentUser.gender,
+    text: messageText,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  };
+  
+  // عرض الرسالة مباشرة
+  displayMessage(newMessage);
+  text.value = '';
+  
+  // إضافة سجل
+  addAdminLog(`${currentUser.username} أرسل رسالة`, 'رسالة');
+}
+
+// ===== عرض رسالة =====
+function displayMessage(msg) {
+  const messageDiv = document.createElement('div');
+  messageDiv.className = `msg ${msg.sender === currentUser.username ? 'me' : 'other'}`;
+  
+  const senderInfo = msg.sender === currentUser.username ? '' : `
+    <div class="sender-info">
+      <div class="sender-img ${msg.senderGender === 'أنثى' ? 'female' : 'male'}">
+        <i class="fa fa-${msg.senderGender === 'أنثى' ? 'female' : 'male'}"></i>
+      </div>
+      <span class="sender-name">${msg.sender}</span>
+    </div>
+  `;
+  
+  messageDiv.innerHTML = `
+    ${senderInfo}
+    <div>${msg.text}</div>
+    <div class="message-time">${msg.time}</div>
+  `;
+  
+  msgs.appendChild(messageDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ===== تسجيل الدخول =====
+function login() {
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errorElement = document.getElementById('loginError');
+  
+  if (!username || !password) {
+    errorElement.textContent = 'يرجى ملء جميع الحقول';
+    errorElement.style.display = 'block';
+    return;
+  }
+  
+  // البحث عن المستخدم
+  const user = users.find(u => u.username === username && u.password === password);
+  
+  if (user) {
+    currentUser = { ...user };
+    startApp();
+    closeAllModals();
+  } else {
+    errorElement.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+    errorElement.style.display = 'block';
+  }
+}
+
+// ===== تسجيل حساب جديد =====
+function register() {
+  const username = document.getElementById('registerUsername').value.trim();
+  const password = document.getElementById('registerPassword').value;
+  const confirmPassword = document.getElementById('registerConfirmPassword').value;
+  const gender = document.getElementById('registerGender').value;
+  const age = document.getElementById('registerAge').value;
+  const city = document.getElementById('registerCity').value;
+  const errorElement = document.getElementById('registerError');
+  const successElement = document.getElementById('registerSuccess');
+  
+  errorElement.style.display = 'none';
+  successElement.style.display = 'none';
+  
+  // التحقق من الحقول
+  if (!username || !password || !confirmPassword || !gender || !age || !city) {
+    errorElement.textContent = 'يرجى ملء جميع الحقول';
+    errorElement.style.display = 'block';
+    return;
+  }
+  
+  if (username.length < 3) {
+    errorElement.textContent = 'اسم المستخدم يجب أن يكون 3 أحرف على الأقل';
+    errorElement.style.display = 'block';
+    return;
+  }
+  
+  if (password.length < 6) {
+    errorElement.textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+    errorElement.style.display = 'block';
+    return;
+  }
+  
+  if (password !== confirmPassword) {
+    errorElement.textContent = 'كلمتا المرور غير متطابقتين';
+    errorElement.style.display = 'block';
+    return;
+  }
+  
+  if (age < 18 || age > 99) {
+    errorElement.textContent = 'العمر يجب أن يكون بين 18 و 99 سنة';
+    errorElement.style.display = 'block';
+    return;
+  }
+  
+  const userExists = users.find(u => u.username === username);
+  
+  if (userExists) {
+    errorElement.textContent = 'اسم المستخدم موجود مسبقاً';
+    errorElement.style.display = 'block';
+  } else {
+    const newUser = {
+      username: username,
+      password: password,
+      gender: gender,
+      age: parseInt(age),
+      city: city,
+      profileImage: null,
+      backgroundImage: null,
+      createdAt: new Date().toISOString()
+    };
+    
+    users.push(newUser);
+    currentUser = { ...newUser };
+    
+    successElement.textContent = 'تم إنشاء الحساب بنجاح! جاري الدخول...';
+    successElement.style.display = 'block';
+    
+    // إضافة سجل
+    addAdminLog(`تم إنشاء حساب جديد: ${username} (${gender}) من ${city}`, 'إنشاء حساب');
+    
+    setTimeout(() => {
+      startApp();
+      closeAllModals();
+    }, 1500);
+  }
+}
+
+// ===== تحديث قائمة المستخدمين =====
+function updateUsersList() {
+  const usersList = document.getElementById('usersList');
+  const onlineCount = document.getElementById('onlineCount');
+  
+  if (!usersList) return;
+  
+  usersList.innerHTML = '';
+  
+  onlineCount.textContent = onlineUsers.length;
+  
+  onlineUsers.forEach(user => {
+    const userItem = document.createElement('div');
+    userItem.className = 'user-item';
+    
+    userItem.innerHTML = `
+      <div class="user-avatar ${user.gender === 'أنثى' ? 'female' : 'male'}">
+        <i class="fa fa-${user.gender === 'أنثى' ? 'female' : 'male'}"></i>
+      </div>
+      <div class="user-info">
+        <div class="user-name">${user.username}</div>
+        <div class="user-status">
+          <span class="status-dot"></span> ${user.city}
+        </div>
+      </div>
+    `;
+    
+    usersList.appendChild(userItem);
+  });
+}
+
+// ===== تسجيل الخروج =====
+function logout() {
+  if (confirm('هل تريد تسجيل الخروج؟')) {
+    // إضافة سجل
+    addAdminLog(`${currentUser.username} خرج من التطبيق`, 'خروج');
+    
+    // إزالة المستخدم من المتصلين
+    onlineUsers = onlineUsers.filter(user => user.username !== currentUser.username);
+    currentUser = null;
+    
+    chatApp.classList.remove('active');
+    loginScreen.style.display = 'flex';
+    closeAllPanels();
+    
+    updateUsersList();
+  }
+}
+
+// ===== فتح تعديل الملف الشخصي =====
+function openEditProfile() {
+  if (!currentUser) return;
+  
+  document.getElementById('editUsername').value = currentUser.username;
+  document.getElementById('editGender').value = currentUser.gender;
+  document.getElementById('editAge').value = currentUser.age;
+  document.getElementById('editCity').value = currentUser.city;
+  document.getElementById('editProfileError').style.display = 'none';
+  
+  // تحديث صورة الملف الشخصي
+  const profileImageEdit = document.getElementById('profileImageEdit');
+  profileImageEdit.className = `profile-image-edit ${currentUser.gender === 'أنثى' ? 'female' : 'male'}`;
+  document.getElementById('profileGenderIcon').className = `fa fa-${currentUser.gender === 'أنثى' ? 'female' : 'male'}`;
+  
+  // تحديث الخلفية
+  const profileBackground = document.getElementById('profileBackground');
+  if (currentUser.backgroundImage) {
+    profileBackground.style.backgroundImage = `url(${currentUser.backgroundImage})`;
+    profileBackground.style.backgroundSize = 'cover';
+    profileBackground.style.backgroundPosition = 'center';
+  } else {
+    profileBackground.style.background = 'linear-gradient(135deg, var(--main), #08a989)';
+  }
+  
+  document.getElementById('editProfileModal').classList.add('active');
+}
+
+// ===== حفظ تغييرات الملف الشخصي =====
+function saveProfileChanges() {
+  const username = document.getElementById('editUsername').value.trim();
+  const password = document.getElementById('editPassword').value;
+  const confirmPassword = document.getElementById('editConfirmPassword').value;
+  const gender = document.getElementById('editGender').value;
+  const age = parseInt(document.getElementById('editAge').value);
+  const city = document.getElementById('editCity').value;
+  const errorElement = document.getElementById('editProfileError');
+  
+  // التحقق من الحقول
+  if (!username || !gender || !age || !city) {
+    errorElement.textContent = 'يرجى ملء جميع الحقول الإجبارية';
+    errorElement.style.display = 'block';
+    return;
+  }
+  
+  if (age < 18 || age > 99) {
+    errorElement.textContent = 'العمر يجب أن يكون بين 18 و 99 سنة';
+    errorElement.style.display = 'block';
+    return;
+  }
+  
+  if (password && password.length < 6) {
+    errorElement.textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+    errorElement.style.display = 'block';
+    return;
+  }
+  
+  if (password && password !== confirmPassword) {
+    errorElement.textContent = 'كلمتا المرور غير متطابقتين';
+    errorElement.style.display = 'block';
+    return;
+  }
+  
+  // التحقق من اسم المستخدم إذا تغير
+  if (username !== currentUser.username) {
+    const userExists = users.find(u => u.username === username && u.username !== currentUser.username);
+    if (userExists) {
+      errorElement.textContent = 'اسم المستخدم موجود مسبقاً';
+      errorElement.style.display = 'block';
+      return;
+    }
+  }
+  
+  // تحديث بيانات المستخدم
+  const userIndex = users.findIndex(u => u.username === currentUser.username);
+  if (userIndex !== -1) {
+    users[userIndex].username = username;
+    if (password) users[userIndex].password = password;
+    users[userIndex].gender = gender;
+    users[userIndex].age = age;
+    users[userIndex].city = city;
+  }
+  
+  // تحديث المستخدم الحالي
+  currentUser.username = username;
+  currentUser.gender = gender;
+  currentUser.age = age;
+  currentUser.city = city;
+  if (password) currentUser.password = password;
+  
+  // تحديث المتصلين
+  const onlineIndex = onlineUsers.findIndex(u => u.username === currentUser.username);
+  if (onlineIndex !== -1) {
+    onlineUsers[onlineIndex].username = username;
+    onlineUsers[onlineIndex].gender = gender;
+    onlineUsers[onlineIndex].city = city;
+  }
+  
+  updateProfile();
+  updateUsersList();
+  
+  // إضافة سجل
+  addAdminLog(`${currentUser.username} قام بتعديل ملفه الشخصي`, 'تعديل');
+  
+  showNotification('تم تحديث الملف الشخصي بنجاح');
+  closeAllModals();
+}
+
+// ===== تغيير صورة الملف الشخصي =====
+function changeProfileImage() {
+  document.getElementById('profileImageInput').click();
+}
+
+document.getElementById('profileImageInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    // في تطبيق حقيقي، هنا ستقوم برفع الصورة للخادم
+    showNotification('تم تغيير صورة الملف الشخصي');
+    
+    // إضافة سجل
+    addAdminLog(`${currentUser.username} غير صورة ملفه الشخصي`, 'تعديل');
+  };
+  
+  reader.readAsDataURL(file);
+  this.value = '';
+});
+
+// ===== تغيير خلفية الملف الشخصي =====
+function changeBackgroundImage() {
+  document.getElementById('backgroundImageInput').click();
+}
+
+document.getElementById('backgroundImageInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    currentUser.backgroundImage = event.target.result;
+    const profileBackground = document.getElementById('profileBackground');
+    profileBackground.style.backgroundImage = `url(${event.target.result})`;
+    profileBackground.style.backgroundSize = 'cover';
+    profileBackground.style.backgroundPosition = 'center';
+    
+    showNotification('تم تغيير خلفية الملف الشخصي');
+    
+    // إضافة سجل
+    addAdminLog(`${currentUser.username} غير خلفية ملفه الشخصي`, 'تعديل');
+  };
+  
+  reader.readAsDataURL(file);
+  this.value = '';
+});
+
+// ===== إضافة ستوري =====
+function addStory() {
+  document.getElementById('storyImageInput').click();
+}
+
+document.getElementById('storyImageInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    const newStory = {
+      user: currentUser.username,
+      userGender: currentUser.gender,
+      image: event.target.result,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      date: new Date().toLocaleDateString('ar-IQ')
+    };
+    
+    stories.unshift(newStory); // إضافة في البداية
+    updateStories();
+    
+    showNotification('تم إضافة ستوري جديد');
+    
+    // إضافة سجل
+    addAdminLog(`${currentUser.username} أضاف ستوري جديد`, 'ستوري');
+  };
+  
+  reader.readAsDataURL(file);
+  this.value = '';
+});
+
+// ===== تحديث الستوريات =====
+function updateStories() {
+  const storiesContainer = document.querySelector('.stories-container');
+  if (!storiesContainer) return;
+  
+  // إزالة الستوريات القديمة (باستثناء زر الإضافة)
+  const oldStories = storiesContainer.querySelectorAll('.story-item:not(.add-story)');
+  oldStories.forEach(story => story.remove());
+  
+  // إضافة الستوريات الجديدة (أول 10 فقط)
+  stories.slice(0, 10).forEach(story => {
+    const storyItem = document.createElement('div');
+    storyItem.className = 'story-item';
+    
+    storyItem.innerHTML = `
+      <div class="story-avatar ${story.userGender === 'أنثى' ? 'female' : 'male'}" 
+           onclick="viewStory('${story.user}')">
+        <i class="fa fa-${story.userGender === 'أنثى' ? 'female' : 'male'}"></i>
+      </div>
+      <div class="story-name">${story.user}</div>
+    `;
+    
+    storiesContainer.appendChild(storyItem);
+  });
+}
+
+// ===== عرض ستوري =====
+function viewStory(username) {
+  const story = stories.find(s => s.user === username);
+  if (story) {
+    alert(`ستوري ${username}\nالوقت: ${story.time}\nالتاريخ: ${story.date}`);
+  }
+}
+
+// ===== إضافة سجل أدمن =====
+function addAdminLog(action, type) {
+  const log = {
+    id: Date.now(),
+    action: action,
+    type: type,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    date: new Date().toLocaleDateString('ar-IQ'),
+    user: currentUser ? currentUser.username : 'نظام'
+  };
+  
+  adminLogs.unshift(log); // إضافة في البداية
+  
+  // عرض السجل مباشرة إذا كانت لوحة السجل مفتوحة
+  if (adminLogsPanel.style.display === 'block') {
+    updateAdminLogs();
+  }
+}
+
+// ===== تحديث سجل الأدمن =====
+function updateAdminLogs() {
+  const logsContainer = document.getElementById('logsContainer');
+  if (!logsContainer) return;
+  
+  logsContainer.innerHTML = '';
+  
+  // عرض 50 سجل فقط
+  adminLogs.slice(0, 50).forEach(log => {
+    const logItem = document.createElement('div');
+    logItem.className = 'log-item';
+    
+    logItem.innerHTML = `
+      <div class="log-time">${log.date} ${log.time}</div>
+      <div class="log-content">
+        <div class="log-avatar ${log.user === 'نظام' ? 'male' : 
+          (users.find(u => u.username === log.user)?.gender === 'أنثى' ? 'female' : 'male')}">
+          <i class="fa fa-${log.user === 'نظام' ? 'cog' : 
+            (users.find(u => u.username === log.user)?.gender === 'أنثى' ? 'female' : 'male')}"></i>
+        </div>
+        <div class="log-details">
+          <strong>${log.user}</strong><br>
+          ${log.action}
+        </div>
+      </div>
+    `;
+    
+    logsContainer.appendChild(logItem);
+  });
+}
+
+// ===== فتح سجل الأدمن =====
+function openAdminLogs() {
+  closeAllPanels();
+  adminLogsPanel.style.display = 'block';
+  updateAdminLogs();
+}
+
+// ===== توليد الألوان =====
+function generateColors() {
+  const colorGrid = document.getElementById('colorGrid');
+  const colors = [
+    '#0abf9e', '#00897b', '#00796b', '#00695c', '#004d40',
+    '#1565c0', '#0d47a1', '#0277bd', '#01579b', '#0288d1',
+    '#c2185b', '#ad1457', '#880e4f', '#d81b60', '#c2185b',
+    '#f57c00', '#ef6c00', '#e65100', '#ff9800', '#fb8c00',
+    '#7b1fa2', '#6a1b9a', '#4a148c', '#9c27b0', '#8e24aa',
+    '#d32f2f', '#c62828', '#b71c1c', '#e53935', '#d81b60'
+  ];
+  
+  colorGrid.innerHTML = '';
+  colors.forEach(color => {
+    const colorOption = document.createElement('div');
+    colorOption.style.backgroundColor = color;
+    colorOption.style.width = '40px';
+    colorOption.style.height = '40px';
+    colorOption.style.borderRadius = '8px';
+    colorOption.style.cursor = 'pointer';
+    
+    colorOption.addEventListener('click', () => {
+      document.documentElement.style.setProperty('--main', color);
+      document.documentElement.style.setProperty('--me-bubble', color);
+      showNotification('تم تغيير لون الدردشة');
+    });
+    
+    colorGrid.appendChild(colorOption);
+  });
+}
+
+// ===== إشعار =====
+function showNotification(message) {
+  const notification = document.createElement('div');
+  notification.className = 'notification';
+  notification.textContent = message;
+  
+  document.body.appendChild(notification);
+  
+  setTimeout(() => {
+    notification.remove();
+  }, 3000);
+}
+
+// ===== دوال التحكم =====
+function toggleUsersPanel() {
+  closeAllPanels();
+  usersPanel.style.display = usersPanel.style.display === 'block' ? 'none' : 'block';
+}
+
+function togglePrivateChatPanel() {
+  closeAllPanels();
+  privateChatPanel.style.display = privateChatPanel.style.display === 'block' ? 'none' : 'block';
+}
+
+function toggleStoriesPanel() {
+  closeAllPanels();
+  storiesPanel.style.display = storiesPanel.style.display === 'block' ? 'none' : 'block';
+}
+
+function reloadPage() {
+  reloadBtn.classList.add('reload-btn');
+  setTimeout(() => location.reload(), 1000);
+}
+
+function closeAllModals() {
+  document.querySelectorAll('.modal').forEach(modal => modal.classList.remove('active'));
+}
+
+function closeAllPanels() {
+  document.querySelectorAll('.panel, .users-panel, .private-chat-panel, .stories-panel, .admin-logs-panel').forEach(panel => {
+    panel.style.display = 'none';
+  });
+}
+
+function openLogin() {
+  document.getElementById('loginModal').classList.add('active');
+}
+
+function openRegister() {
+  document.getElementById('registerModal').classList.add('active');
+  fillAgeOptions();
+}
+
+function openColors() {
+  closeAllPanels();
+  document.getElementById('colorsModal').classList.add('active');
+  generateColors();
+}
+
+function showAbout() {
+  alert('🇮🇶 دردشة جمهورية العراق\nإصدار 2.0\nمنصة دردشة عراقية بدون تخزين محلي\nجميع البيانات مؤقتة خلال الجلسة الحالية');
+}
+
+// ===== إعداد الأحداث =====
+function setupEventListeners() {
+  sendBtn.addEventListener('click', sendMessage);
+  text.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendMessage();
+  });
+  
+  profileBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeAllPanels();
+    profilePanel.style.display = 'block';
+  });
+  
+  menuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeAllPanels();
+    menuPanel.style.display = 'block';
+  });
+  
+  usersBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleUsersPanel();
+  });
+  
+  privateChatBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    togglePrivateChatPanel();
+  });
+  
+  storiesBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleStoriesPanel();
+  });
+  
+  reloadBtn.addEventListener('click', reloadPage);
+  
+  logoutBtn.addEventListener('click', logout);
+  
+  editProfileBtn.addEventListener('click', openEditProfile);
+  
+  document.addEventListener('click', closeAllPanels);
+  
+  document.querySelectorAll('.panel, .users-panel, .private-chat-panel, .stories-panel, .admin-logs-panel').forEach(panel => {
+    panel.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  });
+}
+
+// ===== التهيئة الرئيسية =====
+function init() {
+  console.log('🚀 تهيئة التطبيق...');
+  
+  // تهيئة البيانات
+  initializeData();
+  
+  // إعداد مستمعي الأحداث
+  setupEventListeners();
+  
+  // ملء خيارات العمر
+  fillAgeOptions();
+  
+  console.log('✅ التطبيق جاهز للاستخدام');
+}
+
+// بدء التطبيق
+window.onload = init;
+</script>
+</body>
+</html>
